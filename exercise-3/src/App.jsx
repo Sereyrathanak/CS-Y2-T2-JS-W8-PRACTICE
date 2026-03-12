@@ -24,6 +24,20 @@ const ORDERS = [
 export default function App() {
   const [orders, setOrders] = React.useState(ORDERS);
 
+  const computeTotal = () => {
+    return orders.reduce((sum, order) => sum + order.price * order.quantity, 0);
+  };
+
+  const handleQuantityChange = (index, delta) => {
+    setOrders(
+      orders.map((order, i) =>
+        i === index
+          ? { ...order, quantity: order.quantity + delta }
+          : order
+      )
+    );
+  };
+
   return (
     <>
       <header>
@@ -31,10 +45,18 @@ export default function App() {
       </header>
 
       <div className="order-list">
-        <OrderCard></OrderCard>
+        {orders.map((order, index) => (
+          <OrderCard
+            key={index}
+            product={order.product}
+            price={order.price}
+            quantity={order.quantity}
+            onQuantityChange={(delta) => handleQuantityChange(index, delta)}
+          />
+        ))}
       </div>
 
-      <CheckoutButton total="TODO"></CheckoutButton>
+      <CheckoutButton total={computeTotal().toFixed(2)} />
     </>
   );
 }
